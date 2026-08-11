@@ -2,7 +2,7 @@
     "name": "laravel-goto-controller",
     "displayName": "Laravel Goto Controller",
     "description": "Quick jump to controller",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "publisher": "ctf0",
     "engines": {
         "vscode": "^1.110.0"
@@ -20,8 +20,6 @@
     ],
     "activationEvents": [
         "workspaceContains:composer.json",
-        "onLanguage:php",
-        "onLanguage:blade",
         "workspaceContains:artisan"
     ],
     "main": "./out/main",

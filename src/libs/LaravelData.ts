@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import path from 'node:path'
 import {Route} from '../providers/RouteCodeLensProvider'
 import {MiddlewareMap} from '../providers/RouteHoverProvider'
-import {extensionPrefix, logCommandResult, logMessage} from './OutputChannel'
+import {logCommandResult, logMessage} from './OutputChannel'
 import * as config from './Config'
 import {resolveClassPath, getRouteTarget, shellQuote} from '../util'
 import {beginPhpCommandBackoff, isPhpCommandBackoffActive, resetPhpCommandBackoff} from './PhpCommandBackoff'
@@ -130,7 +130,7 @@ function notifyPhpCommandError(error: unknown): void {
         return
     }
 
-    vscode.window.showErrorMessage(`${extensionPrefix}: ${error instanceof Error ? error.message : error}`)
+    vscode.window.showErrorMessage(`${error instanceof Error ? error.message : error}`)
 }
 
 async function loadRoutes(): Promise<Route[]> {

@@ -2,7 +2,6 @@ import * as vscode from 'vscode'
 import escapeStringRegexp from 'escape-string-regexp'
 import {Route} from '../providers/RouteCodeLensProvider'
 import {getAppUrl, showMiddlewarePath} from './Config'
-import {extensionPrefix} from './OutputChannel'
 import {middlewareLabel} from '../providers/RouteHoverProvider'
 import type {MiddlewareMap, MiddlewareTarget} from '../providers/RouteHoverProvider'
 import {resolveUrl} from '../util'
@@ -37,13 +36,13 @@ async function chooseRouteAction(route: Route) {
     } else if (choice === 'Copy URL') {
         const copiedUrl = url || route.url
         await vscode.env.clipboard.writeText(copiedUrl)
-        vscode.window.showInformationMessage(`${extensionPrefix} : ${copiedUrl}`)
+        vscode.window.showInformationMessage(copiedUrl)
     }
 }
 
 async function copyToClipboard(value: string) {
     await vscode.env.clipboard.writeText(value)
-    vscode.window.showInformationMessage(`${extensionPrefix} : "${value}" copied`)
+    vscode.window.showInformationMessage(`"${value}" copied`)
 }
 
 async function openMiddleware({path, line}: MiddlewareTarget) {
