@@ -3,9 +3,12 @@ import {RouteCodeLensProvider} from './providers/RouteCodeLensProvider'
 import {RouteDecorationProvider} from './providers/RouteDecorationProvider'
 import {RouteHoverProvider} from './providers/RouteHoverProvider'
 import {ThrottleLinkProvider} from './providers/ThrottleLinkProvider'
+import {ThrottleDefinitionProvider} from './providers/ThrottleDefinitionProvider'
+import {ThrottleHoverProvider} from './providers/ThrottleHoverProvider'
 import {ControllerLinkProvider} from './providers/ControllerLinkProvider'
 import {registerCommands} from './libs/Commands'
 import {getClassMap, getMiddleware, getRoutes, handleConfigurationChange, isRouteForMethod} from './libs/LaravelData'
+import {throttleResolver} from './libs/ThrottleResolver'
 
 const EXT = 'php'
 
@@ -16,6 +19,8 @@ export async function activate({subscriptions}: vscode.ExtensionContext) {
     const decorationProvider = new RouteDecorationProvider(getRoutes, getClassMap, getMiddleware, isRouteForMethod)
     const hoverProvider = new RouteHoverProvider(getRoutes, getClassMap, getMiddleware, isRouteForMethod)
     const throttleLinkProvider = new ThrottleLinkProvider()
+    const throttleDefinitionProvider = new ThrottleDefinitionProvider()
+    const throttleHoverProvider = new ThrottleHoverProvider()
     const controllerLinkProvider = new ControllerLinkProvider(getClassMap)
 
     subscriptions.push(
@@ -23,6 +28,8 @@ export async function activate({subscriptions}: vscode.ExtensionContext) {
         codeLensProvider,
         decorationProvider,
         vscode.languages.registerHoverProvider(EXT, hoverProvider),
+        vscode.languages.registerHoverProvider(EXT, throttleHoverProvider),
+        vscode.languages.registerDefinitionProvider(EXT, throttleDefinitionProvider),
         vscode.languages.registerDocumentLinkProvider(EXT, throttleLinkProvider),
         vscode.languages.registerDocumentLinkProvider(EXT, controllerLinkProvider),
         vscode.window.onDidChangeActiveTextEditor((editor) => decorationProvider.update(editor)),
@@ -35,7 +42,7 @@ export async function activate({subscriptions}: vscode.ExtensionContext) {
             handleConfigurationChange(event)
             codeLensProvider.refresh()
             decorationProvider.refresh()
-            throttleLinkProvider.refresh()
+            throttleResolver.refresh()
         }),
         ...registerCommands(getMiddleware),
     )

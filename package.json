@@ -2,7 +2,7 @@
     "name": "laravel-goto-controller",
     "displayName": "Laravel Goto Controller",
     "description": "Quick jump to controller",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "publisher": "ctf0",
     "engines": {
         "vscode": "^1.110.0"
