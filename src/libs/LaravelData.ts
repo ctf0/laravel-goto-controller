@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import {execaCommand} from 'execa'
+import {execa} from 'execa'
 import {readFileSync} from 'node:fs'
 import path from 'node:path'
 import {Route} from '../providers/RouteCodeLensProvider'
@@ -8,6 +8,8 @@ import {logCommandResult, logMessage} from './OutputChannel'
 import * as config from './Config'
 import {resolveClassPath, getRouteTarget, shellQuote} from '../util'
 import {beginPhpCommandBackoff, isPhpCommandBackoffActive, resetPhpCommandBackoff} from './PhpCommandBackoff'
+
+const PHP_QUIET_ARGS = '-d display_errors=stderr'
 
 let routeCache: Route[] | undefined
 let routeCacheRequest: Promise<Route[]> | undefined
@@ -133,6 +135,14 @@ function notifyPhpCommandError(error: unknown): void {
     vscode.window.showErrorMessage(`${error instanceof Error ? error.message : error}`)
 }
 
+function parseJson(stdout: string, command: string): any {
+    try {
+        return JSON.parse(stdout)
+    } catch {
+        throw new Error(`Command "${command}" did not output valid JSON. Check the "Laravel Goto Controller" output channel for the full output (likely PHP errors mixed into stdout)`)
+    }
+}
+
 async function loadRoutes(): Promise<Route[]> {
     const cwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
     const phpCommand = config.getPhpCommand()
@@ -142,11 +152,11 @@ async function loadRoutes(): Promise<Route[]> {
         return []
     }
 
-    const command = `${phpCommand} ${routeListCommand}`
-    const {stdout, stderr} = await execaCommand(command, {cwd, shell: true})
+    const command = `${phpCommand} ${PHP_QUIET_ARGS} ${routeListCommand}`
+    const {stdout, stderr} = await execa(command, {cwd, shell: true})
     logCommandResult(command, stdout, stderr)
 
-    return JSON.parse(stdout).map((route: {uri: string, name?: string, action: string, method: string, middleware?: string | string[]}) => ({
+    return parseJson(stdout, command).map((route: {uri: string, name?: string, action: string, method: string, middleware?: string | string[]}) => ({
         method     : route.method,
         url        : route.uri,
         name       : route.name || '',
@@ -174,10 +184,10 @@ async function loadClassMap(): Promise<Map<string, string>> {
         ? `${dockerVolumePath.replace(/\/+$/, '')}/${relativeClassmapPath}`
         : classmapUri.fsPath
     const phpCode = `echo json_encode(require ${JSON.stringify(classmapPath)}, JSON_PRETTY_PRINT);`
-    const command = `${phpCommand} -r ${shellQuote(phpCode)}`
-    const {stdout, stderr} = await execaCommand(command, {cwd, shell: true})
+    const command = `${phpCommand} ${PHP_QUIET_ARGS} -r ${shellQuote(phpCode)}`
+    const {stdout, stderr} = await execa(command, {cwd, shell: true})
     logCommandResult(command, stdout, stderr)
-    const classmap = JSON.parse(stdout) as Record<string, string>
+    const classmap = parseJson(stdout, command) as Record<string, string>
 
     return new Map(Object.entries(classmap).map(([className, filePath]) => [
         className,
@@ -195,10 +205,10 @@ async function loadMiddleware(): Promise<MiddlewareMap> {
     }
 
     const phpCode = readFileSync(path.join(__dirname, '../scripts/load-middleware.php'), 'utf8')
-    const command = `${phpCommand} -r ${shellQuote(phpCode)}`
-    const {stdout, stderr} = await execaCommand(command, {cwd, shell: true})
+    const command = `${phpCommand} ${PHP_QUIET_ARGS} -r ${shellQuote(phpCode)}`
+    const {stdout, stderr} = await execa(command, {cwd, shell: true})
     logCommandResult(command, stdout, stderr)
-    const middleware = JSON.parse(stdout) as MiddlewareMap
+    const middleware = parseJson(stdout, command) as MiddlewareMap
 
     for (const targets of Object.values(middleware)) {
         for (const target of targets) {

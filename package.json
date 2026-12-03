@@ -2,10 +2,10 @@
     "name": "laravel-goto-controller",
     "displayName": "Laravel Goto Controller",
     "description": "Quick jump to controller",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "publisher": "ctf0",
     "engines": {
-        "vscode": "^1.110.0"
+        "vscode": "^1.140.0"
     },
     "repository": "https://github.com/ctf0/laravel-goto-controller",
     "icon": "images/logo.png",
@@ -143,15 +143,15 @@
         "watch": "npm run esbuild"
     },
     "devDependencies": {
-        "@types/node": "^26.1.2",
-        "@types/vscode": "^1.110.0",
+        "@types/node": "^26.6.11",
+        "@types/vscode": "^1.140.0",
         "@vscode/dts": "^0.4.1",
-        "esbuild": "^0.28.1",
+        "esbuild": "^0.28.2",
         "typescript": "^7.0.2"
     },
     "dependencies": {
         "escape-string-regexp": "^5.0.0",
-        "execa": "^9.6.1",
+        "execa": "^10.2.1",
         "php-parser": "^3.7.0"
     }
 }

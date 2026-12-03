@@ -128,7 +128,7 @@
 
 ## 0.6.2
 
-- fix https://github.com/ctf0/laravel-goto-controller/issues/7
+- fix <https://github.com/ctf0/laravel-goto-controller/issues/7>
 
 ## 0.6.5
 
@@ -151,3 +151,8 @@
 - make the hover provider info visible by default
 - we now show the mw details with jump to on click
 - better ux
+
+## 1.0.4
+
+- update deps
+- fix php deprecated error
